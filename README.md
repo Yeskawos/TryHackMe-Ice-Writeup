@@ -1,17 +1,21 @@
-🕵️‍♂️ TryHackMe: Ice CTF
-Autor: Córdoba
-Fecha: 19/04/2026
-Categoría: Windows Exploitation & Post-Exploitation / eJPT
-Objetivo: 10.129.135.68
+# 🕵️‍♂️ TryHackMe: Ice CTF
 
-### 1. Reconocimiento Inicial y Escaneo de Puertos
+**Autor:** Córdoba
+
+**Fecha:** 19/04/2026
+
+**Categoría:** Windows Exploitation & Post-Exploitation / eJPT
+
+**Objetivo:** 10.129.135.68
+
+## 1. Reconocimiento Inicial y Escaneo de Puertos
 El primer paso de la auditoría consistió en verificar la conectividad con la máquina objetivo y realizar un escaneo de puertos para identificar la superficie de ataque.
 
 * **Comprobación de red y Escaneo de Puertos:** Confirmé la conectividad mediante trazas ICMP (ping) y posteriormente utilicé Nmap. El escaneo reveló los puertos estándar de Windows (135, 139, 445 SMB, 3389 RDP) y un servicio crítico ejecutándose en el puerto 8000, identificado como **Icecast streaming media server**.
 * *Evidencia:*
    <img width="943" height="704" alt="nmap_inicial_ping" src="https://github.com/user-attachments/assets/010f2595-95bb-4d5e-b41c-6a8164189c99" />
 
-### 2. Explotación Inicial (Initial Access)
+## 2. Explotación Inicial (Initial Access)
 Con la confirmación del servicio vulnerable (Icecast), procedí a la fase de explotación utilizando Metasploit Framework.
 
 * **Preparación del entorno y Búsqueda de Exploit:** Creé un espacio de trabajo dedicado (`workspace -a Ice`) para mantener la auditoría organizada. Posteriormente, utilicé el comando `search icecast`, localizando el módulo `exploit/windows/http/icecast_header` que aprovecha un desbordamiento de búfer.
@@ -26,7 +30,7 @@ Con la confirmación del servicio vulnerable (Icecast), procedí a la fase de ex
 * *Evidencia:*
     <img width="861" height="224" alt="enum_basico" src="https://github.com/user-attachments/assets/34fdb7e6-ec10-4739-9ef3-4b8e92527ba3" />
 
-### 3. Escalada de Privilegios (Privilege Escalation)
+## 3. Escalada de Privilegios (Privilege Escalation)
 Dado que el acceso inicial era con un usuario sin privilegios máximos, el siguiente objetivo fue elevar nuestros permisos a `NT AUTHORITY\SYSTEM`.
 
 * **Reconocimiento de Vulnerabilidades Locales:** Utilicé el módulo `post/multi/recon/local_exploit_suggester` sobre mi sesión actual. La herramienta identificó múltiples vectores de escalada, destacando una vulnerabilidad en el Control de Cuentas de Usuario (UAC) mediante `eventvwr`.
@@ -42,7 +46,7 @@ Dado que el acceso inicial era con un usuario sin privilegios máximos, el sigui
     <img width="936" height="948" alt="migrate_autoritive" src="https://github.com/user-attachments/assets/284373c1-4474-43c0-a868-93f4090c58c9" />
     <img width="937" height="972" alt="getprivs_segundaTool" src="https://github.com/user-attachments/assets/b2a629e2-d664-4e89-932a-96c88f4abfa1" />
 
-### 4. Post-Explotación y Saqueo (Looting)
+## 4. Post-Explotación y Saqueo (Looting)
 Con control total sobre el sistema Windows, procedí a la fase de recolección de credenciales y establecimiento de persistencia.
 
 * **Extracción de Credenciales en Memoria (Kiwi):** Cargué la extensión Kiwi (versión integrada de Mimikatz en Metasploit) mediante el comando `load kiwi`. Utilizando el comando `creds_all`, logré extraer contraseñas en claro y hashes almacenados en la memoria LSASS.
@@ -54,7 +58,7 @@ Con control total sobre el sistema Windows, procedí a la fase de recolección d
 * *Evidencia:*
     <img width="948" height="291" alt="hashdump_enable_rdp" src="https://github.com/user-attachments/assets/d6bd184d-07a0-4210-80df-98b5edda0720" />
 
-### ✅ Conclusiones
+## ✅ Conclusiones
 Se han identificado y explotado con éxito varios vectores de vulnerabilidad en este host, demostrando un nivel deficiente de parcheo y fortificación:
 
 1.  **Software Obsoleto y Vulnerable:** Mantener un servicio multimedia anticuado (Icecast) expuesto al exterior sin las actualizaciones pertinentes permitió la ejecución remota de código (RCE) y el acceso inicial al sistema.
